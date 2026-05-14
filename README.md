@@ -16,13 +16,13 @@ A lightweight Wayland wallpaper setter written in Zig. Manages your desktop back
 ### Using the install script
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DeLsonJabberwo/background-way-zig/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/DeLsonJabberwo/background-way-zig/master/install.sh | bash
 ```
 
 Or with a custom prefix:
 
 ```bash
-PREFIX=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/DeLsonJabberwo/background-way-zig/main/install.sh | bash
+PREFIX=/usr/local/bin curl -fsSL https://raw.githubusercontent.com/DeLsonJabberwo/background-way-zig/master/install.sh | bash
 ```
 
 ### Building from source
