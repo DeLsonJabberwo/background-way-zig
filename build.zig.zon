@@ -1,0 +1,7 @@
+.{
+    .name = .background_way_zig,
+    .version = "1.0.0",
+    .minimum_zig_version = "0.16.0",
+    .paths = .{""},
+    .fingerprint = 0xeaeca8d7aa5d3d7a,
+}
