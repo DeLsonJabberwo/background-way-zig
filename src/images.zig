@@ -103,7 +103,7 @@ fn setImageToFile(allocator: Allocator, io: std.Io, environ_map: *const EnvironM
     defer allocator.free(count_cmd.stderr);
     const trimmed = std.mem.trim(u8, count_cmd.stdout, &std.ascii.whitespace);
     const count = try std.fmt.parseInt(u32, trimmed, 10);
-    if (count > 1) {
+    if (count > 2) {
         try io.sleep(.fromMilliseconds(500), .awake);
         _ = try std.process.run(allocator, io, .{
             .argv = &.{ "pkill", "-o", "swaybg" },
@@ -132,16 +132,20 @@ fn GetImageList(allocator: Allocator, io: std.Io, environ_map: *const EnvironMap
     defer dir.close(io);
 
     var i: u32 = 0;
-    var roots: ArrayList([]const u8) = .empty;
-    defer roots.deinit(allocator);
-    var filenames: ArrayList([]const u8) = .empty;
-    defer filenames.deinit(allocator);
+    const ImageEntry = struct {
+        root: []const u8,
+        filename: []const u8,
+    };
+    var images: ArrayList(ImageEntry) = .empty;
+    defer images.deinit(allocator);
     var walker = dir.iterate();
     while (try walker.next(io)) |entry| {
         switch (entry.kind) {
             .file => {
-                try roots.append(allocator, try allocator.dupe(u8, FilenameToRoot(entry.name)));
-                try filenames.append(allocator, try allocator.dupe(u8, entry.name));
+                try images.append(allocator, .{
+                    .root = try allocator.dupe(u8, FilenameToRoot(entry.name)),
+                    .filename = try allocator.dupe(u8, entry.name)
+                });
             },
             else => {
                 continue;
@@ -149,8 +153,17 @@ fn GetImageList(allocator: Allocator, io: std.Io, environ_map: *const EnvironMap
         }
         i += 1;
     }
-    const roots_arr = try allocator.dupe([]const u8, roots.items);
-    const filenames_arr = try allocator.dupe([]const u8, filenames.items);
+    std.mem.sort(ImageEntry, images.items, {}, struct {
+        fn lessThan(_: void, a: ImageEntry, b: ImageEntry) bool {
+            return std.mem.lessThan(u8, a.filename, b.filename);
+        }
+    }.lessThan);
+    const roots_arr: [][]const u8 = try allocator.alloc([]const u8, images.items.len);
+    const filenames_arr: [][]const u8 = try allocator.alloc([]const u8, images.items.len);
+    for (images.items, 0..) |item,j| {
+        roots_arr[j] = item.root;
+        filenames_arr[j] = item.filename;
+    }
     return .{ .roots = roots_arr, .filenames = filenames_arr };
 }
 
