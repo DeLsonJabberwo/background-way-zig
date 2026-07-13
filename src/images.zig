@@ -97,13 +97,13 @@ fn setImageToFile(allocator: Allocator, io: std.Io, environ_map: *const EnvironM
     });
     
     const count_cmd = try std.process.run(allocator, io, .{
-        .argv = &.{"bash", "-c", "ps -ef | grep swaybg | wc -l"},
+        .argv = &.{"bash", "-c", "pgrep -xc swaybg"},
     });
     defer allocator.free(count_cmd.stdout);
     defer allocator.free(count_cmd.stderr);
     const trimmed = std.mem.trim(u8, count_cmd.stdout, &std.ascii.whitespace);
     const count = try std.fmt.parseInt(u32, trimmed, 10);
-    if (count > 2) {
+    if (count > 1) {
         try io.sleep(.fromMilliseconds(500), .awake);
         _ = try std.process.run(allocator, io, .{
             .argv = &.{ "pkill", "-o", "swaybg" },
